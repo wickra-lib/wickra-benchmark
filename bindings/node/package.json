@@ -21,7 +21,7 @@
   "bugs": {
     "url": "https://github.com/wickra-lib/wickra-benchmark/issues"
   },
-  "homepage": "https://github.com/wickra-lib/wickra-benchmark",
+  "homepage": "https://benchmark.wickra.org",
   "files": [
     "index.js",
     "index.d.ts",
