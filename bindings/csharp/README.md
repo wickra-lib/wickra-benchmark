@@ -109,6 +109,7 @@ repository and the documentation site:
 
 - **Repository:** <https://github.com/wickra-lib/wickra-benchmark>
 - **Docs** (guides, spec reference, cookbook): <https://benchmark.wickra.org>
+- **C# API page:** <https://benchmark.wickra.org/api/csharp>
 - **Runnable example:** [`examples/csharp/`](https://github.com/wickra-lib/wickra-benchmark/tree/main/examples/csharp)
 
 - **Repository:** <https://github.com/wickra-lib/wickra-benchmark>

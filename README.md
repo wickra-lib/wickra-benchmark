@@ -40,6 +40,8 @@ same deterministic backtest engine and ten-language binding surface as
 [wickra-proof](https://github.com/wickra-lib/wickra-proof),
 [wickra-verify](https://github.com/wickra-lib/wickra-verify) and the rest.
 
+**Site:** [benchmark.wickra.org](https://benchmark.wickra.org) — install per language, API pages, benchmarks · **Core docs:** [docs.wickra.org](https://docs.wickra.org) — the indicator catalogue the products share.
+
 `wickra-benchmark` is the "ImageNet for trading-strategy reproducibility": not a
 new backtest engine, but the curated, hash-pinned **suite** you check an engine
 against. Each **case** pins a [`wickra-backtest`](https://github.com/wickra-lib/wickra-backtest)

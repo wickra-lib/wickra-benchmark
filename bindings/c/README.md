@@ -227,6 +227,7 @@ repository and the documentation site:
 
 - **Repository:** <https://github.com/wickra-lib/wickra-benchmark>
 - **Docs** (guides, spec reference, cookbook): <https://benchmark.wickra.org>
+- **C and C++ API page:** <https://benchmark.wickra.org/api/c>
 - **Runnable example:** [`examples/c/`](https://github.com/wickra-lib/wickra-benchmark/tree/main/examples/c)
 
 Wickra Benchmark ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any

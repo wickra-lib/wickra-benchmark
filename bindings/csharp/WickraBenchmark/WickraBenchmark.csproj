@@ -21,7 +21,7 @@
     <Authors>kingchenc</Authors>
     <Description>A reproducible, golden-verified benchmark suite for quant backtests, for .NET over the Wickra C ABI: recompute a curated case or suite with the deterministic Wickra engine and confirm its report and hash.</Description>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
-    <PackageProjectUrl>https://github.com/wickra-lib/wickra-benchmark</PackageProjectUrl>
+    <PackageProjectUrl>https://benchmark.wickra.org</PackageProjectUrl>
     <RepositoryUrl>https://github.com/wickra-lib/wickra-benchmark</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageTags>trading;backtest;benchmark;determinism;blake3;ffi;native</PackageTags>
