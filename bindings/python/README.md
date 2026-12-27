@@ -13,25 +13,20 @@
 
 **Part of the [Wickra ecosystem](https://github.com/wickra-lib) — for Python. `pip install wickra-benchmark` — prebuilt wheels for Linux, macOS and Windows, nothing to compile.**
 
-Recompute a curated benchmark case or suite with the deterministic Wickra engine
-and confirm its report and hash, byte-for-byte. The value is the curated,
-hash-pinned suite of `(strategy, dataset, expected report)` cases — the "ImageNet
-for trading-strategy reproducibility".
+Publish a backtest so that others can check it: strategy, candles, report and hash
+in one JSON file, recomputed on the reader's machine in a single call. Fifteen such
+cases come with the repository.
 
 ## Install
 
 ```bash
-pip install wickra-benchmark
+pip install wickra-benchmark     # CPython 3.9 or newer, no dependencies
 ```
-
-Pre-built wheels ship for Linux, macOS and Windows — there is nothing to
-compile and no C library to track down.
 
 ## Quick start
 
-Everything goes through a `Benchmark` driven by JSON commands — the same command
-protocol every Wickra binding shares, so this Python front-end drives the exact
-same core as the native CLI.
+`json.load` a file of `cases/` for `case`, and turn the rows of its CSV into dicts for
+`candles`; `run.py` in the examples does both:
 
 ```python
 import json
@@ -55,39 +50,22 @@ print("passed" if result["passed"] and result["hash_match"] else "failed")
 
 ### Commands
 
-| `cmd`         | Payload                          | Response                                   |
-|---------------|----------------------------------|--------------------------------------------|
-| `run_case`    | `{case, data}`                   | the full `CaseResult`                      |
-| `run_suite`   | `{suite, datasets}`              | a `SuiteReport`                            |
-| `list_cases`  | `{suite}`                        | `{"ids":[...]}` (sorted)                   |
-| `version`     | —                                | `{"version":...,"engine_version":...}`     |
-
-`data` is a list of candles; `datasets` maps each `dataset_ref` to its candle
-list (the FFI boundary has no filesystem, so datasets are supplied inline).
-
-Domain errors (a bad case, an unknown command) come back in-band as
-`{"ok":false,"error":...}`. A malformed command envelope raises `ValueError`.
+What `run_case`, `run_suite`, `list_cases` and `version` take is listed in
+[REPRODUCING.md](https://github.com/wickra-lib/wickra-benchmark/blob/main/docs/REPRODUCING.md#the-command-envelope).
+A string that is not a command raises `ValueError`. Everything past that point,
+also a strategy the engine rejects, is in the dict you get back.
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of PyO3, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
+About 38 µs per case when a thousand run together on a 16-core desktop, 78 µs in a
+suite of ten. Parsing your JSON in Python is not part of these figures. Method:
 [BENCHMARKS.md](https://github.com/wickra-lib/wickra-benchmark/blob/main/BENCHMARKS.md).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-benchmark>
-- **Docs** (guides, spec reference, cookbook): <https://benchmark.wickra.org>
-- **Runnable example:** [`examples/python/`](https://github.com/wickra-lib/wickra-benchmark/tree/main/examples/python)
-
-Wickra Benchmark ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **Python API page:** <https://benchmark.wickra.org/api/python>
+- **Example:** [`examples/python/run.py`](https://github.com/wickra-lib/wickra-benchmark/blob/main/examples/python/run.py)
+- **Why hashes match across languages:** [HASHING.md](https://github.com/wickra-lib/wickra-benchmark/blob/main/docs/HASHING.md)
 
 ## Security
 

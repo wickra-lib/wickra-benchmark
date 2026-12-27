@@ -13,8 +13,8 @@
 
 **Part of the [Wickra ecosystem](https://github.com/wickra-lib) — for R. `install.packages("wickrabenchmark", repos = "https://wickra-lib.r-universe.dev")` — over the C ABI via `.Call`, prebuilt library fetched on install.**
 
-Recompute a curated benchmark case or suite with the deterministic Wickra engine
-and confirm its report and hash, from R over the Wickra C ABI hub (`.Call`).
+For a paper or a package whose backtests should still come out next year: recompute
+a frozen case in R and compare report and hash.
 
 ## Install
 
@@ -24,14 +24,8 @@ From r-universe:
 install.packages("wickrabenchmark", repos = "https://wickra-lib.r-universe.dev")
 ```
 
-The package's `configure` downloads the prebuilt C ABI library for this exact
-version from the GitHub release and bundles it, so an ordinary install needs
-nothing but a C toolchain (Rtools on Windows) for the thin `.Call` glue layer. To
-build against a local checkout instead, point it at the header and library with
-the environment variables below.
-
-The package compiles a small C shim against the wickra-benchmark C ABI. Point it
-at the C ABI header and shared library via environment variables:
+That needs a C compiler (Rtools on Windows) and fetches the runner by itself. A
+runner from your own checkout is used when these two variables are set:
 
 ```sh
 cargo build -p wickra-benchmark-c            # build the native C ABI library
@@ -68,36 +62,21 @@ cat(result)  # the full CaseResult as JSON
 
 ### Commands
 
-| `cmd`         | Payload             | Response                                |
-|---------------|---------------------|-----------------------------------------|
-| `run_case`    | `{case, data}`      | the full `CaseResult`                   |
-| `run_suite`   | `{suite, datasets}` | a `SuiteReport`                         |
-| `list_cases`  | `{suite}`           | `{ids:[...]}` (sorted)                  |
-| `version`     | —                   | `{version:...,engine_version:...}`      |
-
-Domain errors (a bad case, an unknown command) come back in-band as
-`{ok:false,error:...}`; only null/UTF-8/panic conditions raise an R error.
+[REPRODUCING.md](https://github.com/wickra-lib/wickra-benchmark/blob/main/docs/REPRODUCING.md#the-command-envelope)
+has the other commands, `run_suite` among them. Do not wait for an R error when a
+report has drifted: look for `"passed":true` and `"hash_match":true` in the string.
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of R's native `.Call` interface over the C ABI, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-benchmark/blob/main/BENCHMARKS.md).
+Per case the core needs about 78 µs in a suite of ten and 38 µs in one of a
+thousand, on sixteen cores. R contributes one `.Call`
+([BENCHMARKS.md](https://github.com/wickra-lib/wickra-benchmark/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-benchmark>
-- **Docs** (guides, spec reference, cookbook): <https://benchmark.wickra.org>
-- **Runnable example:** [`examples/r/`](https://github.com/wickra-lib/wickra-benchmark/tree/main/examples/r)
-
-Wickra Benchmark ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **R API page:** <https://benchmark.wickra.org/api/r>
+- **Example:** [`examples/r/run.R`](https://github.com/wickra-lib/wickra-benchmark/blob/main/examples/r/run.R)
+- **The strategies in words:** [`cases/README.md`](https://github.com/wickra-lib/wickra-benchmark/blob/main/cases/README.md)
 
 ## Security
 

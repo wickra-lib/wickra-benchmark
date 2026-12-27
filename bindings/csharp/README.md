@@ -13,8 +13,8 @@
 
 **Part of the [Wickra ecosystem](https://github.com/wickra-lib) — for C#. `dotnet add package Wickra.Benchmark` — prebuilt native library, no system dependencies.**
 
-Recompute a curated benchmark case or suite with the deterministic Wickra engine
-and confirm its report and hash, from .NET over the Wickra C ABI.
+Check from .NET that fifteen published backtests still give the reports they were
+published with, or pin backtests of your own the same way.
 
 It calls the ABI through P/Invoke and returns the core's canonical JSON string
 verbatim, so its responses are byte-identical to the Rust, Python, Node.js,
@@ -23,11 +23,8 @@ WASM, C/C++, Go, Java and R bindings: one runner behind every language.
 ## Install
 
 ```bash
-dotnet add package Wickra.Benchmark
+dotnet add package Wickra.Benchmark     # .NET 8 or later
 ```
-
-The native library ships prebuilt per platform under `runtimes/<rid>/native/`,
-selected automatically. There is nothing to compile. Targets .NET 8 and later.
 
 ### Building from this repository (contributors)
 
@@ -50,8 +47,8 @@ in all ten languages.
 
 ## Quick start
 
-Everything goes through a `Benchmark` driven by JSON commands — the same command
-protocol every Wickra binding shares.
+A case carries its own expectation, so one call answers the question. Anonymous
+objects serialise to the right JSON; note the `@case`:
 
 ```csharp
 using System.Text.Json;
@@ -80,45 +77,25 @@ Console.WriteLine(outJson); // the full CaseResult as JSON
 
 ### Commands
 
-| `cmd`         | Payload             | Response                                |
-|---------------|---------------------|-----------------------------------------|
-| `run_case`    | `{case, data}`      | the full `CaseResult`                   |
-| `run_suite`   | `{suite, datasets}` | a `SuiteReport`                         |
-| `list_cases`  | `{suite}`           | `{ids:[...]}` (sorted)                  |
-| `version`     | —                   | `{version:...,engine_version:...}`      |
-
-`data` is an array of candles; `datasets` maps each `dataset_ref` to its candle
-array. One committed example of every envelope lives in
+`run_case`, `run_suite`, `list_cases` and `version` are laid out in
+[REPRODUCING.md](https://github.com/wickra-lib/wickra-benchmark/blob/main/docs/REPRODUCING.md#the-command-envelope);
+a ready-made request of each kind to copy is in
 [`golden/commands/`](https://github.com/wickra-lib/wickra-benchmark/tree/main/golden/commands).
-
-Domain errors (a bad case, an unknown command) come back in-band as
-`{"ok":false,"error":...}`; only null/UTF-8/panic conditions throw.
+`Command` throws only if the call itself failed. Read `passed` and `hash_match`,
+and `ok` for a case it could not run.
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of `[LibraryImport]` P/Invoke over the C ABI, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-benchmark/blob/main/BENCHMARKS.md).
+A suite of a thousand cases, 128 bars each, runs in 38 ms on sixteen cores, 26 300
+cases a second. Hand them over as one `run_suite`; the core spreads them over the
+threads ([BENCHMARKS.md](https://github.com/wickra-lib/wickra-benchmark/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-benchmark>
-- **Docs** (guides, spec reference, cookbook): <https://benchmark.wickra.org>
-- **Runnable example:** [`examples/csharp/`](https://github.com/wickra-lib/wickra-benchmark/tree/main/examples/csharp)
-
-- **Repository:** <https://github.com/wickra-lib/wickra-benchmark>
+- **C# API page:** <https://benchmark.wickra.org/api/csharp>
+- **Example:** [`examples/csharp/Run/Program.cs`](https://github.com/wickra-lib/wickra-benchmark/blob/main/examples/csharp/Run/Program.cs)
 - **What a case is:** [CASES.md](https://github.com/wickra-lib/wickra-benchmark/blob/main/docs/CASES.md)
-- **Reproducing from any language:** [REPRODUCING.md](https://github.com/wickra-lib/wickra-benchmark/blob/main/docs/REPRODUCING.md)
-- **Built on Wickra:** <https://github.com/wickra-lib/wickra> · <https://docs.wickra.org>
-
-Wickra Benchmark ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **The engine behind it:** [wickra-backtest](https://github.com/wickra-lib/wickra-backtest), at the version `engine_version` names
 
 ## Security
 

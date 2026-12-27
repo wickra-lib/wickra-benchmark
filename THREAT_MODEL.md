@@ -24,6 +24,14 @@ and dataset input, and the integrity of the determinism guarantee.
 - **A consumer** running the suite against their own engine to check byte
   compatibility with the reference.
 
+## Trust boundary
+
+A case and its candles are outside input, whether they arrive as JSON through
+`command_json` or as files. The CLI joins a case's `dataset_ref` to the data folder as
+it stands, so it can name a CSV outside that folder: read a stranger's case before you
+run it. What is trusted is the pinned `wickra-backtest` engine and the registry in
+this repository, which CI recomputes.
+
 ## Threats and mitigations
 
 - **A doctored expectation** (an `expected` report or `expected_hash` that the
@@ -32,9 +40,9 @@ and dataset input, and the integrity of the determinism guarantee.
   `expected`/`expected_hash` disagree with the fresh recomputation fails.
 - **A malformed case or dataset causing a panic across the FFI boundary.**
   Mitigation: every parse path returns a typed `Error` surfaced in-band as
-  `{"ok":false,"error":…}`; the C ABI wraps each `extern "C"` entry point in
-  `catch_unwind` and the release profile is `panic = "abort"`. Fuzz targets over
-  case parsing, running and hashing assert no panic.
+  `{"ok":false,"error":…}`; the release profile is `panic = "abort"`, so a panic that
+  happened all the same would end the process and never unwind into the caller. Fuzz
+  targets over case parsing, running and hashing assert no panic.
 - **A determinism regression** (a `HashMap` iteration order, an unstable result
   sort, a re-formatted float). Mitigation: `BTreeMap` in every output path,
   results sorted by `id`, floats passed through verbatim, and a cross-language

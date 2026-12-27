@@ -13,47 +13,30 @@
 
 **Part of the [Wickra ecosystem](https://github.com/wickra-lib) — for Go. `go get github.com/wickra-lib/wickra-benchmark-go` — over the C ABI via cgo, prebuilt library bundled in the module.**
 
-Recompute a curated benchmark case or suite with the deterministic Wickra engine
-and confirm its report and hash, from Go over the C ABI hub (cgo).
+`go test` a trading engine against fifteen frozen backtests: load a case, recompute
+it, and fail if the report or its hash is not the published one.
 
 ## Install
 
-Use the published **`wickra-benchmark-go`** module, which bundles the prebuilt C ABI
-library for every platform, so `go get` + `go build` works with no extra steps
-(a C compiler is still required, as the binding uses cgo):
-
 ```bash
 go get github.com/wickra-lib/wickra-benchmark-go
+# The runner is compiled into the module; Go only needs cgo and a C compiler.
+# On Windows wickra_benchmark.dll goes next to the test binary or on PATH.
 ```
 
-`wickra-benchmark-go` is generated from this directory by the release pipeline: it mirrors
-the Go sources, the vendored C ABI header (`include/wickra_benchmark.h`) and the prebuilt
-libraries under `lib/<goos>_<goarch>/`. On Linux/macOS the library path is baked
-in via rpath; on Windows the DLL must be discoverable at run time (next to the
-executable or on `PATH`).
-
-The binding links the prebuilt C ABI library, staged per platform under
-`lib/<goos>_<goarch>/`, with the header vendored under `include/`. Building from
-source requires a C toolchain (cgo) and the staged native library.
-
 ### Building from this repository (contributors)
-
-This `bindings/go` directory is the development source. To build it directly,
-compile the C ABI and stage the library into the per-platform directory cgo
-links against:
 
 ```bash
 cargo build -p wickra-benchmark-c --release
 mkdir -p bindings/go/lib/linux_amd64                 # match your GOOS_GOARCH
 cp target/release/libwickra_benchmark.so bindings/go/lib/linux_amd64/
+cd bindings/go && go test ./...                      # replays golden/commands/
 ```
-
-Then, with the library on the loader path, run `go test ./...` from this directory.
 
 ## Quick start
 
-Everything goes through a `Benchmark` driven by JSON commands — the same command
-protocol every Wickra binding shares.
+`strategySpec`, `expectedReport` and `candles` are whatever `encoding/json` can
+marshal, a `json.RawMessage` straight from the case file included:
 
 ```go
 package main
@@ -91,39 +74,21 @@ func main() {
 
 ### Commands
 
-| `cmd`         | Payload             | Response                                |
-|---------------|---------------------|-----------------------------------------|
-| `run_case`    | `{case, data}`      | the full `CaseResult`                   |
-| `run_suite`   | `{suite, datasets}` | a `SuiteReport`                         |
-| `list_cases`  | `{suite}`           | `{ids:[...]}` (sorted)                  |
-| `version`     | —                   | `{version:...,engine_version:...}`      |
-
-`data` is a slice of candles; `datasets` maps each `dataset_ref` to its candle
-slice.
-
-Domain errors (a bad case, an unknown command) come back in-band as
-`{ok:false,error:...}`; only null/UTF-8/panic conditions produce a Go `error`.
+The fields of `run_case`, `run_suite`, `list_cases` and `version` are in
+[REPRODUCING.md](https://github.com/wickra-lib/wickra-benchmark/blob/main/docs/REPRODUCING.md#the-command-envelope).
+A drifted report leaves `err` nil: test `passed` and `hash_match` in the answer.
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of cgo over the C ABI, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-benchmark/blob/main/BENCHMARKS.md).
+Looping over ten cases in Go costs more than sending them together. As one suite
+they take 0.78 ms, and a hundred take 4.3 ms, because the core works on them in
+parallel ([BENCHMARKS.md](https://github.com/wickra-lib/wickra-benchmark/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-benchmark>
-- **Docs** (guides, spec reference, cookbook): <https://benchmark.wickra.org>
-- **Runnable example:** [`examples/go/`](https://github.com/wickra-lib/wickra-benchmark/tree/main/examples/go)
-
-Wickra Benchmark ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **Go API page:** <https://benchmark.wickra.org/api/go>
+- **Example:** [`examples/go/run.go`](https://github.com/wickra-lib/wickra-benchmark/blob/main/examples/go/run.go)
+- **The price series and their checksums:** [DATASETS.md](https://github.com/wickra-lib/wickra-benchmark/blob/main/docs/DATASETS.md)
 
 ## Security
 

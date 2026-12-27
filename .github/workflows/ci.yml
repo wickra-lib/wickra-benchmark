@@ -24,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest]
         features: ["--all-features", "--no-default-features"]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30 # backstop against a hung job, not a budget
@@ -213,7 +213,7 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         continue-on-error: true # cache is an optimisation; never block on a stuck/slow restore
         timeout-minutes: 6
-      - uses: taiki-e/install-action@5488ac5a951645ce95062214902ac4b6bc1a1037 # v2.87.32
+      - uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
         with:
           tool: cargo-semver-checks
       # cargo-semver-checks needs a published baseline and exits 101 without
@@ -323,7 +323,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: taiki-e/install-action@5488ac5a951645ce95062214902ac4b6bc1a1037 # v2.87.32
+      - uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
         with:
           tool: cargo-deny,osv-scanner
       - run: cargo deny check
@@ -380,7 +380,7 @@ jobs:
           components: llvm-tools-preview
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - name: Install cargo-llvm-cov
-        uses: taiki-e/install-action@5488ac5a951645ce95062214902ac4b6bc1a1037 # v2.87.32
+        uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
         with:
           tool: cargo-llvm-cov
       # The moat lives in wickra-benchmark-core: recompute + canonicalization + hashing.
@@ -392,6 +392,7 @@ jobs:
           --lcov --output-path lcov.info
       - name: Upload to Codecov
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        if: ${{ !startsWith(github.head_ref, 'release/') && !startsWith(github.event.head_commit.message, 'release:') }}
         with:
           files: lcov.info
           # An organization-level upload token carries no repository identity,
@@ -421,7 +422,7 @@ jobs:
         with:
           workspaces: fuzz
       - name: Install cargo-fuzz
-        uses: taiki-e/install-action@5488ac5a951645ce95062214902ac4b6bc1a1037 # v2.87.32
+        uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
         with:
           tool: cargo-fuzz
       - name: Fuzz case_parse (30 s)
@@ -443,7 +444,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest]
         python-version: ["3.9", "3.11", "3.12", "3.13"]
         # GitHub builds no Python 3.9 for Ubuntu 26.04, the image ubuntu-latest
         # moves to from 2026-10-19 (3.9 is end-of-life), so the floor's Linux
@@ -502,7 +503,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]
         node-version: ["22", "24"]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30 # backstop against a hung job, not a budget
@@ -585,7 +586,7 @@ jobs:
           targets: wasm32-unknown-unknown
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - name: Install wasm-pack
-        uses: taiki-e/install-action@5488ac5a951645ce95062214902ac4b6bc1a1037 # v2.87.32
+        uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
         with:
           tool: wasm-pack
       - name: Build the wasm binding (web target)
@@ -613,7 +614,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30 # backstop against a hung job, not a budget
     steps:
@@ -623,7 +624,7 @@ jobs:
       - uses: ./.github/actions/setup-rust
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - name: Install cbindgen
-        uses: taiki-e/install-action@5488ac5a951645ce95062214902ac4b6bc1a1037 # v2.87.32
+        uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
         with:
           tool: cbindgen
           # install-action ships no cbindgen and falls back to cargo-binstall. Its
@@ -659,7 +660,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]
         go: ["stable"]
         include:
           - os: ubuntu-latest
@@ -670,7 +671,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: "${{ matrix.go }}"
           cache: false
@@ -730,7 +731,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30 # backstop against a hung job, not a budget
     steps:
@@ -739,7 +740,7 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup-rust
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: "8.0.x"
       # The test project copies the native library from target/release (see the
@@ -763,7 +764,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]
         java: ["25"]
         include:
           - os: ubuntu-latest
@@ -779,7 +780,7 @@ jobs:
       # The pom points native.lib.dir at target/debug, so build the debug profile.
       - name: Build the C ABI library
         run: cargo build -p wickra-benchmark-c
-      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: "${{ matrix.java }}"
@@ -824,7 +825,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30 # backstop against a hung job, not a budget
     env:
@@ -896,6 +897,381 @@ jobs:
       - name: Verify the corpus copies agree
         run: python scripts/check_corpus_sync.py
 
+  # GitHub has few macOS machines and drops a job that waits too long for one, so macOS
+  # gets a single job after the merge instead of a cell in every matrix above. It runs
+  # their steps one after another; keep both in step. release.yml publishes only once
+  # this run is green on the tagged commit.
+  macos:
+    if: github.event_name == 'push'
+    name: macOS (every test and binding)
+    runs-on: macos-latest
+    timeout-minutes: 90 # backstop against a wedged job, not a budget
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-rust
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      # test
+      - run: cargo build --workspace --all-features --exclude wickra-benchmark-python --exclude wickra-benchmark-c
+        env:
+          RUSTFLAGS: "-C debuginfo=0"
+      - run: cargo test --workspace --all-features --exclude wickra-benchmark-python --exclude wickra-benchmark-c
+        env:
+          RUSTFLAGS: "-C debuginfo=0"
+      - run: cargo build --workspace --no-default-features --exclude wickra-benchmark-python --exclude wickra-benchmark-c
+        env:
+          RUSTFLAGS: "-C debuginfo=0"
+      - run: cargo test --workspace --no-default-features --exclude wickra-benchmark-python --exclude wickra-benchmark-c
+        env:
+          RUSTFLAGS: "-C debuginfo=0"
+      # python
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.9"
+      - name: Install the locked dev dependencies (Python 3.9)
+        shell: bash
+        run: |
+          if [ "$PYTHON_VERSION" = "3.9" ]; then
+            python -m pip install --require-hashes -r .github/requirements/ci-dev-py39.txt
+          else
+            python -m pip install --require-hashes -r .github/requirements/ci-dev-py3.txt
+          fi
+        env:
+          PYTHON_VERSION: "3.9"
+      - run: maturin build --out dist
+        working-directory: bindings/python
+      - run: pip install --no-index --find-links bindings/python/dist wickra-benchmark
+      - name: Run the Python tests (Python 3.9)
+        shell: bash
+        run: |
+          if [ "$PYTHON_VERSION" = "3.9" ]; then
+            python bindings/python/tests/run_without_pytest.py
+          else
+            pytest bindings/python/tests -q
+          fi
+        env:
+          PYTHON_VERSION: "3.9"
+      - name: Run the Python example (Python 3.9)
+        run: python examples/python/run.py
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - name: Install the locked dev dependencies (Python 3.11)
+        shell: bash
+        run: |
+          if [ "$PYTHON_VERSION" = "3.9" ]; then
+            python -m pip install --require-hashes -r .github/requirements/ci-dev-py39.txt
+          else
+            python -m pip install --require-hashes -r .github/requirements/ci-dev-py3.txt
+          fi
+        env:
+          PYTHON_VERSION: "3.11"
+      - run: maturin build --out dist
+        working-directory: bindings/python
+      - run: pip install --no-index --find-links bindings/python/dist wickra-benchmark
+      - name: Run the Python tests (Python 3.11)
+        shell: bash
+        run: |
+          if [ "$PYTHON_VERSION" = "3.9" ]; then
+            python bindings/python/tests/run_without_pytest.py
+          else
+            pytest bindings/python/tests -q
+          fi
+        env:
+          PYTHON_VERSION: "3.11"
+      - name: Run the Python example (Python 3.11)
+        run: python examples/python/run.py
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install the locked dev dependencies (Python 3.12)
+        shell: bash
+        run: |
+          if [ "$PYTHON_VERSION" = "3.9" ]; then
+            python -m pip install --require-hashes -r .github/requirements/ci-dev-py39.txt
+          else
+            python -m pip install --require-hashes -r .github/requirements/ci-dev-py3.txt
+          fi
+        env:
+          PYTHON_VERSION: "3.12"
+      - run: maturin build --out dist
+        working-directory: bindings/python
+      - run: pip install --no-index --find-links bindings/python/dist wickra-benchmark
+      - name: Run the Python tests (Python 3.12)
+        shell: bash
+        run: |
+          if [ "$PYTHON_VERSION" = "3.9" ]; then
+            python bindings/python/tests/run_without_pytest.py
+          else
+            pytest bindings/python/tests -q
+          fi
+        env:
+          PYTHON_VERSION: "3.12"
+      - name: Run the Python example (Python 3.12)
+        run: python examples/python/run.py
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install the locked dev dependencies (Python 3.13)
+        shell: bash
+        run: |
+          if [ "$PYTHON_VERSION" = "3.9" ]; then
+            python -m pip install --require-hashes -r .github/requirements/ci-dev-py39.txt
+          else
+            python -m pip install --require-hashes -r .github/requirements/ci-dev-py3.txt
+          fi
+        env:
+          PYTHON_VERSION: "3.13"
+      - run: maturin build --out dist
+        working-directory: bindings/python
+      - run: pip install --no-index --find-links bindings/python/dist wickra-benchmark
+      - name: Run the Python tests (Python 3.13)
+        shell: bash
+        run: |
+          if [ "$PYTHON_VERSION" = "3.9" ]; then
+            python bindings/python/tests/run_without_pytest.py
+          else
+            pytest bindings/python/tests -q
+          fi
+        env:
+          PYTHON_VERSION: "3.13"
+      - name: Run the Python example (Python 3.13)
+        run: python examples/python/run.py
+      # node
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: bindings/node/package-lock.json
+      - name: Install Node dependencies (Node 22)
+        run: cd bindings/node && npm ci --no-audit --no-fund
+      - name: Build native module (Node 22)
+        run: cd bindings/node && npx napi build --platform --release
+      - name: Run Node tests (Node 22)
+        run: cd bindings/node && node --test
+      - name: Run the Node example (Node 22)
+        run: cd examples/node && npm install --no-audit --no-fund && node run.js
+      - name: The npm tarball carries the module it promises (Node 22)
+        shell: bash
+        working-directory: bindings/node
+        run: |
+          # release.yml copies the licence texts in just before publishing, so
+          # they are not in the tree here. Stage them the same way, or this check
+          # reports a package missing files that the real publish would carry.
+          cp ../../LICENSE-MIT ../../LICENSE-APACHE .
+          # The ${...} below are JavaScript template literals inside node -e,
+          # not shell expansions -- single quotes are what keeps the shell out
+          # of them. The reason goes on its own line: shellcheck reads anything
+          # after the directive as further directives and reports SC1072 on it.
+          # shellcheck disable=SC2016
+          npm pack --dry-run --json | node -e '
+            const chunks = [];
+            process.stdin.on("data", c => chunks.push(c)).on("end", () => {
+              const pkg = JSON.parse(chunks.join(""))[0];
+              const names = pkg.files.map(f => f.path);
+              const required = ["index.js", "index.d.ts", "package.json",
+                                "LICENSE-MIT", "LICENSE-APACHE"];
+              const missing = required.filter(n => !names.includes(n));
+              if (!names.some(n => n.endsWith(".node"))) missing.push("the native .node binary");
+              if (missing.length) {
+                console.error(`::error::${pkg.name} would publish without ${missing.join(", ")}`);
+                process.exit(1);
+              }
+              console.log(`${pkg.name}: ${names.length} files, entry points present`);
+            });'
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: bindings/node/package-lock.json
+      - name: Install Node dependencies (Node 24)
+        run: cd bindings/node && npm ci --no-audit --no-fund
+      - name: Build native module (Node 24)
+        run: cd bindings/node && npx napi build --platform --release
+      - name: Run Node tests (Node 24)
+        run: cd bindings/node && node --test
+      - name: Run the Node example (Node 24)
+        run: cd examples/node && npm install --no-audit --no-fund && node run.js
+      - name: The npm tarball carries the module it promises (Node 24)
+        shell: bash
+        working-directory: bindings/node
+        run: |
+          # release.yml copies the licence texts in just before publishing, so
+          # they are not in the tree here. Stage them the same way, or this check
+          # reports a package missing files that the real publish would carry.
+          cp ../../LICENSE-MIT ../../LICENSE-APACHE .
+          # The ${...} below are JavaScript template literals inside node -e,
+          # not shell expansions -- single quotes are what keeps the shell out
+          # of them. The reason goes on its own line: shellcheck reads anything
+          # after the directive as further directives and reports SC1072 on it.
+          # shellcheck disable=SC2016
+          npm pack --dry-run --json | node -e '
+            const chunks = [];
+            process.stdin.on("data", c => chunks.push(c)).on("end", () => {
+              const pkg = JSON.parse(chunks.join(""))[0];
+              const names = pkg.files.map(f => f.path);
+              const required = ["index.js", "index.d.ts", "package.json",
+                                "LICENSE-MIT", "LICENSE-APACHE"];
+              const missing = required.filter(n => !names.includes(n));
+              if (!names.some(n => n.endsWith(".node"))) missing.push("the native .node binary");
+              if (missing.length) {
+                console.error(`::error::${pkg.name} would publish without ${missing.join(", ")}`);
+                process.exit(1);
+              }
+              console.log(`${pkg.name}: ${names.length} files, entry points present`);
+            });'
+      # c-abi
+      - name: Build the C ABI library (cdylib + staticlib)
+        run: cargo build -p wickra-benchmark-c --release
+      - name: Rust unit tests
+        run: cargo test -p wickra-benchmark-c
+      - name: Build and run the C example (CMake + ctest)
+        shell: bash
+        run: |
+          cmake -S examples/c -B examples/c/build
+          cmake --build examples/c/build --config Release
+          ctest --test-dir examples/c/build -C Release --output-on-failure
+      # go
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "stable"
+          cache: false
+      - name: Build the C ABI library (Go stable)
+        run: cargo build -p wickra-benchmark-c --release
+      - name: Vendored header in sync with the C ABI (Go stable)
+        shell: bash
+        run: |
+          if ! diff -u bindings/c/include/wickra_benchmark.h bindings/go/include/wickra_benchmark.h; then
+            echo "::error::bindings/go/include/wickra_benchmark.h is stale — copy bindings/c/include/wickra_benchmark.h over it"
+            exit 1
+          fi
+      - name: Stage the native library (Go stable)
+        shell: bash
+        run: |
+          case "$RUNNER_ARCH" in
+            X64) arch=amd64 ;;
+            ARM64) arch=arm64 ;;
+            *) echo "::error::unsupported RUNNER_ARCH '$RUNNER_ARCH'"; exit 1 ;;
+          esac
+          case "$RUNNER_OS" in
+            Linux)   dir="linux_$arch";   lib=target/release/libwickra_benchmark.so ;;
+            macOS)   dir="darwin_$arch";  lib=target/release/libwickra_benchmark.dylib ;;
+            Windows) dir="windows_$arch"; lib=target/release/wickra_benchmark.dll ;;
+          esac
+          mkdir -p "bindings/go/lib/$dir"
+          cp "$lib" "bindings/go/lib/$dir/"
+          echo "WICKRA_GO_LIBDIR=$PWD/bindings/go/lib/$dir" >> "$GITHUB_ENV"
+      - name: Check gofmt (Go stable)
+        shell: bash
+        run: |
+          unformatted="$(gofmt -l bindings/go)"
+          if [ -n "$unformatted" ]; then
+            echo "gofmt needed on:"; echo "$unformatted"; exit 1
+          fi
+      - name: Vet and test the Go binding (Go stable)
+        shell: bash
+        run: |
+          export PATH="$WICKRA_GO_LIBDIR:$PATH"
+          cd bindings/go
+          go vet ./...
+          go test ./...
+      - name: Run the Go example (Go stable)
+        shell: bash
+        run: |
+          export PATH="$WICKRA_GO_LIBDIR:$PATH"
+          export LD_LIBRARY_PATH="$WICKRA_GO_LIBDIR:$LD_LIBRARY_PATH"
+          export DYLD_LIBRARY_PATH="$WICKRA_GO_LIBDIR:$DYLD_LIBRARY_PATH"
+          cd examples/go
+          go run .
+      # csharp
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "8.0.x"
+      - name: Build the C ABI library
+        run: cargo build -p wickra-benchmark-c --release
+      - name: Test the C# binding
+        run: dotnet test bindings/csharp/WickraBenchmark.Tests/WickraBenchmark.Tests.csproj -c Release
+      - name: Run the C# example
+        run: dotnet run --project examples/csharp/Run/Run.csproj -c Release
+      # java
+      - name: Build the C ABI library (Java 25)
+        run: cargo build -p wickra-benchmark-c
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "25"
+      - name: Cache the Maven repository (Java 25)
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository
+          key: setup-java-${{ runner.os }}-${{ runner.arch == 'ARM64' && 'arm64' || 'x64' }}-maven-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            setup-java-${{ runner.os }}-${{ runner.arch == 'ARM64' && 'arm64' || 'x64' }}-maven-
+      - name: Test the Java binding (Java 25)
+        uses: nick-fields/retry@ad984534de44a9489a53aefd81eb77f87c70dc60 # v4.0.0
+        with:
+          timeout_minutes: 30
+          max_attempts: 2
+          retry_wait_seconds: 30
+          shell: bash
+          command: mvn -B -f bindings/java test
+      - name: Run the Java example (Java 25)
+        uses: nick-fields/retry@ad984534de44a9489a53aefd81eb77f87c70dc60 # v4.0.0
+        with:
+          timeout_minutes: 30
+          max_attempts: 2
+          retry_wait_seconds: 30
+          shell: bash
+          command: |
+            set -eo pipefail
+            mvn -B -f bindings/java -q package -DskipTests
+            javac -cp bindings/java/target/classes examples/java/Run.java -d examples/java/out
+            java --enable-native-access=ALL-UNNAMED \
+                 -Dnative.lib.dir=target/debug \
+                 -cp "bindings/java/target/classes${{ runner.os == 'Windows' && ';' || ':' }}examples/java/out" Run
+      # r
+      - name: Build the C ABI library
+        run: cargo build -p wickra-benchmark-c --release
+        env:
+          WKBENCH_INC: "${{ github.workspace }}/bindings/c/include"
+          WKBENCH_LIB: "${{ github.workspace }}/target/release"
+      - uses: r-lib/actions/setup-r@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2.14.0
+        with:
+          r-version: "release"
+          use-public-rspm: true
+      - name: Install and test the R binding
+        shell: bash
+        # github.workspace is a backslash path on Windows; Makevars(.win) (sh) and
+        # mingw need forward slashes. The Makevars do not bake an rpath, so the
+        # native library must be on the loader path at run time.
+        run: |
+          export WKBENCH_INC="${WKBENCH_INC//\\//}"
+          export WKBENCH_LIB="${WKBENCH_LIB//\\//}"
+          if command -v cygpath >/dev/null 2>&1; then
+            # Assigned separately: inside `export x=$(...)` the export succeeds
+            # and cygpath's own exit status is thrown away.
+            lib_unix=$(cygpath -u "$WKBENCH_LIB")
+            export PATH="$lib_unix:$PATH"
+          else
+            export LD_LIBRARY_PATH="$WKBENCH_LIB:$LD_LIBRARY_PATH"
+            export DYLD_LIBRARY_PATH="$WKBENCH_LIB:$DYLD_LIBRARY_PATH"
+          fi
+          R CMD INSTALL bindings/r
+          # Every file under tests/, not a named few: batch_equivalence.R was
+          # added there and listed nowhere, so it never ran. This also picks up
+          # golden.R, which .Rbuildignore keeps out of the source tarball because
+          # it needs the corpus above the package -- it resolves here, where the
+          # working directory is the repository root.
+          for t in bindings/r/tests/*.R; do
+            echo "--- $t"
+            Rscript "$t"
+          done
+          Rscript examples/r/run.R
+        env:
+          WKBENCH_INC: "${{ github.workspace }}/bindings/c/include"
+          WKBENCH_LIB: "${{ github.workspace }}/target/release"
+
   # One stable check name for branch protection: green only when every job
   # above succeeded or was skipped by its own condition. The advisory link
   # checks are left out on purpose -- an outside outage must not hold a merge.
@@ -922,6 +1298,7 @@ jobs:
       - java
       - r
       - dataset-manifest
+      - macos
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}

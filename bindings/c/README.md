@@ -11,29 +11,23 @@
 
 ---
 
-**Part of the [Wickra ecosystem](https://github.com/wickra-lib) — for C / C++. `cargo build -p wickra-benchmark-c --release` — a prebuilt shared/static library plus a generated `wickra_benchmark.h`, no system dependencies.**
+**Part of the [Wickra ecosystem](https://github.com/wickra-lib) — for C / C++. four functions and one library.**
 
-The C ABI is the hub every C-capable language (C, C++, C#, Go, Java, R) links
-against. It exposes `wickra-benchmark-core` as a tiny, JSON-shaped surface built as both
-a `cdylib` (dynamic library) and a `staticlib`.
+Give it a case and its candles as JSON, get back whether the report still comes out
+as it was frozen, and whether its blake3 hash does.
 
 ## Install
 
-Grab the prebuilt header + library for your platform from the
-[GitHub releases](https://github.com/wickra-lib/wickra-benchmark/releases) — each archive
-has `wickra_benchmark.h`, the C++ wrapper where the binding ships one, and the shared/static
-library — or build from source:
-
 ```bash
+# Header and library per platform, wickra-benchmark-c-<target>.tar.gz:
+#   https://github.com/wickra-lib/wickra-benchmark/releases
+# From a checkout instead, into target/release/:
 cargo build -p wickra-benchmark-c --release
-# -> target/release/libwickra_benchmark.{so,dylib} or wickra_benchmark.dll (+ import lib) + a staticlib
 ```
-
-Then compile against the header and link the library.
 
 ## Quick start
 
-[`examples/c/run.c`](https://github.com/wickra-lib/wickra-benchmark/blob/main/examples/c/run.c) is the runnable example the CI smoke job executes; in full:
+[`examples/c/run.c`](https://github.com/wickra-lib/wickra-benchmark/blob/main/examples/c/run.c) recomputes `sma-crossover-01`, reading the case and the CSV without a JSON library:
 
 ```c
 /* A minimal C example: load a curated benchmark case and its dataset, recompute
@@ -167,12 +161,8 @@ int32_t          wickra_benchmark_command(WickraBenchmark *handle,
 const char      *wickra_benchmark_version(void);
 ```
 
-- **`wickra_benchmark_new`** creates a benchmark handle. Never fails.
-- **`wickra_benchmark_free`** destroys a handle (null is a no-op).
-- **`wickra_benchmark_command`** applies a command JSON and writes the response
-  JSON into the caller's buffer using a length-out protocol (below).
-- **`wickra_benchmark_version`** returns a static, NUL-terminated version string
-  (do not free).
+A handle holds no suite: cases and candles come with each command. `free` accepts
+`NULL`; the version string is static and stays yours to read, not to free.
 
 ### Command / response protocol
 
@@ -181,57 +171,36 @@ with a `"cmd"` field: `run_case`, `run_suite`, `list_cases`, `version`.
 Responses are JSON, e.g. the full `CaseResult` for `run_case`, a `SuiteReport`
 for `run_suite`, `{"ids":[...]}` for `list_cases`.
 
-The response is returned via a caller-owned buffer with a length-out protocol —
-the callee never allocates memory the caller must free:
+The buffer is yours:
 
-1. Call with `out = NULL`, `cap = 0` to learn the response length `len`
-   (excluding the terminating NUL).
-2. Allocate `len + 1` bytes and call again; the response plus a NUL is written.
+```c
+int32_t len = wickra_benchmark_command(h, cmd, NULL, 0);        /* bytes, without the NUL */
+char *out = malloc((size_t)len + 1);                            /* or one large buffer and a single call */
+wickra_benchmark_command(h, cmd, out, (size_t)len + 1);
+/* negative: -1 a null pointer, -2 cmd is not UTF-8, -3 a caught panic */
+```
 
-Whenever `len < cap`, the response is written on that call, so a
-sufficiently-large buffer needs only one call.
-
-Return codes:
-
-| Return   | Meaning                                              |
-|----------|------------------------------------------------------|
-| `>= 0`   | Response length in bytes (excluding the NUL).        |
-| `-1`     | A required pointer (`handle` or `cmd_json`) is null. |
-| `-2`     | `cmd_json` is not valid UTF-8.                        |
-| `-3`     | A panic was caught at the boundary.                  |
-
-Domain errors (a bad case, an unknown command) are **not** negative — they come
-back in-band as `{"ok":false,"error":...}` JSON in the buffer.
+A case that does not reproduce is a result, `"passed":false`. A case that cannot be
+run is one too: `{"ok":false,"error":...}` with a length of zero or more.
 
 ### Header generation
 
-`include/wickra_benchmark.h` is generated with [cbindgen] and committed; CI fails
-if it drifts from the source. Regenerate after changing the ABI:
-
 ```sh
+# after a change to the ABI; CI compares the committed header with a fresh one
 cbindgen --config cbindgen.toml --crate wickra-benchmark-c --output include/wickra_benchmark.h
 ```
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of the C ABI itself, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-benchmark/blob/main/BENCHMARKS.md).
+A suite of ten cases takes 778 µs in the core, each a backtest over 128 bars with
+its hash. Sixteen cores share a `run_suite`; a loop over `run_case` in C uses one.
+Conditions: [BENCHMARKS.md](https://github.com/wickra-lib/wickra-benchmark/blob/main/BENCHMARKS.md).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-benchmark>
-- **Docs** (guides, spec reference, cookbook): <https://benchmark.wickra.org>
-- **Runnable example:** [`examples/c/`](https://github.com/wickra-lib/wickra-benchmark/tree/main/examples/c)
-
-Wickra Benchmark ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **API page:** <https://benchmark.wickra.org/api/c>
+- **How the hash is computed,** should you want a second implementation: [HASHING.md](https://github.com/wickra-lib/wickra-benchmark/blob/main/docs/HASHING.md)
+- **Examples:** [`run.c` and `run.cpp`](https://github.com/wickra-lib/wickra-benchmark/tree/main/examples/c)
 
 ## Security
 

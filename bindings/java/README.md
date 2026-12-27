@@ -13,15 +13,13 @@
 
 **Part of the [Wickra ecosystem](https://github.com/wickra-lib) — for Java. `org.wickra:wickra-benchmark` — prebuilt native library inside the jar, no JNI, no system dependencies.**
 
-Recompute a curated benchmark case or suite with the deterministic Wickra engine
-and confirm its report and hash, on the JVM over the Wickra C ABI via the Foreign
-Function & Memory API (FFM/Panama, JDK 22+).
+For a JUnit test that an engine upgrade changed no result: fifteen strategies with
+their price series, the reports they must give, and the hash of each report.
 
 ## Requirements
 
-- **Java 22 or later** (the FFM API is final since Java 22; no preview flag).
-- The FFM API is *restricted*: pass `--enable-native-access=ALL-UNNAMED` when you
-  run your application to silence the native-access warning.
+- **Java 22 or later.** The runner is native code called through `java.lang.foreign`,
+  hence the flag shown below.
 
 ## Install
 
@@ -31,23 +29,20 @@ Maven:
 <dependency>
   <groupId>org.wickra</groupId>
   <artifactId>wickra-benchmark</artifactId>
-  <version>0.2.3</version>
+  <version>0.2.4</version>
 </dependency>
 ```
 
 Gradle:
 
 ```kotlin
-implementation("org.wickra:wickra-benchmark:0.2.3")
+implementation("org.wickra:wickra-benchmark:0.2.4")
 ```
-
-The native library ships prebuilt per platform inside the jar and is
-extracted automatically on first use. There is nothing to compile.
 
 ## Quick start
 
-Everything goes through a `Benchmark` driven by JSON commands — the same command
-protocol every Wickra binding shares.
+The parts of a case are JSON already when you read them from its file, so they can
+be concatenated as they are:
 
 ```java
 import org.wickra.benchmark.Benchmark;
@@ -73,42 +68,27 @@ FFM needs native access enabled at runtime:
 java --enable-native-access=ALL-UNNAMED ...
 ```
 
-Point the loader at the native C ABI library with the `native.lib.dir` system
-property (or place it on the library path). Build it with
-`cargo build -p wickra-benchmark-c`.
+To test a runner you built with `cargo build -p wickra-benchmark-c` rather than the
+one in the jar, add `-Dnative.lib.dir=target/debug`.
 
 ### Commands
 
-| `cmd`         | Payload             | Response                                |
-|---------------|---------------------|-----------------------------------------|
-| `run_case`    | `{case, data}`      | the full `CaseResult`                   |
-| `run_suite`   | `{suite, datasets}` | a `SuiteReport`                         |
-| `list_cases`  | `{suite}`           | `{ids:[...]}` (sorted)                  |
-| `version`     | —                   | `{version:...,engine_version:...}`      |
-
-Domain errors (a bad case, an unknown command) come back in-band as
-`{"ok":false,"error":...}`; only null/UTF-8/panic conditions throw.
+Besides `run_case` there are `run_suite`, `list_cases` and `version`, see
+[REPRODUCING.md](https://github.com/wickra-lib/wickra-benchmark/blob/main/docs/REPRODUCING.md#the-command-envelope).
+An unknown command or a broken case is no exception but an answer with
+`"ok":false`; assert on the text you get.
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of the Java Foreign Function & Memory API over the C ABI, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-benchmark/blob/main/BENCHMARKS.md).
+The runner does 12 900 cases a second in a suite of ten and 26 300 in one of a
+thousand, 128 bars per case, on a Ryzen 9 9950X. Why it levels off there is
+explained in [BENCHMARKS.md](https://github.com/wickra-lib/wickra-benchmark/blob/main/BENCHMARKS.md).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-benchmark>
-- **Docs** (guides, spec reference, cookbook): <https://benchmark.wickra.org>
-- **Runnable example:** [`examples/java/`](https://github.com/wickra-lib/wickra-benchmark/tree/main/examples/java)
-
-Wickra Benchmark ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **Java API page:** <https://benchmark.wickra.org/api/java>
+- **Example:** [`examples/java/Run.java`](https://github.com/wickra-lib/wickra-benchmark/blob/main/examples/java/Run.java)
+- **Adding a case of your own:** [Cookbook.md](https://github.com/wickra-lib/wickra-benchmark/blob/main/docs/Cookbook.md)
 
 ## Security
 

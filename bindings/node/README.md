@@ -13,29 +13,20 @@
 
 **Part of the [Wickra ecosystem](https://github.com/wickra-lib) — for Node.js. `npm install wickra-benchmark` — prebuilt native binary, no system dependencies.**
 
-Recompute a curated benchmark case or suite with the deterministic Wickra engine
-and confirm its report and hash, byte-for-byte. The value is the curated,
-hash-pinned suite of `(strategy, dataset, expected report)` cases. The native
-core is Rust, bound via [napi-rs].
+Is a backtest reproducible? Fifteen cases, each a strategy, a price series and the
+report that has to come out, say so for the Wickra engine; `run_case` says it for
+one of yours.
 
 ## Install
 
 ```bash
-npm install wickra-benchmark
+npm install wickra-benchmark     # Node.js 22 or newer
 ```
-
-The native addon ships as a prebuilt binary per platform (Linux, macOS,
-Windows — x64 and arm64), selected automatically through optional
-dependencies. There is nothing to compile.
-
-The correct prebuilt native binding is pulled in automatically as an optional
-dependency for your platform.
 
 ## Quick start
 
-Everything goes through a `Benchmark` driven by JSON commands — the same command
-protocol every Wickra binding shares, so this Node front-end drives the exact
-same core as the native CLI.
+`require("./cases/sma-crossover-01.json")` gives the `case` object below as it
+stands; the candles come from its CSV:
 
 ```js
 const { Benchmark } = require("wickra-benchmark");
@@ -61,39 +52,23 @@ console.log(result.passed && result.hash_match ? "passed" : "failed");
 
 ### Commands
 
-| `cmd`         | Payload                | Response                                   |
-|---------------|------------------------|--------------------------------------------|
-| `run_case`    | `{case, data}`         | the full `CaseResult`                      |
-| `run_suite`   | `{suite, datasets}`    | a `SuiteReport`                            |
-| `list_cases`  | `{suite}`              | `{"ids":[...]}` (sorted)                   |
-| `version`     | —                      | `{"version":...,"engine_version":...}`     |
-
-`data` is an array of candles; `datasets` maps each `dataset_ref` to its candle
-array (the FFI boundary has no filesystem, so datasets are supplied inline).
-
-Domain errors (a bad case, an unknown command) come back in-band as
-`{"ok":false,"error":...}`. A malformed command envelope throws.
+[REPRODUCING.md](https://github.com/wickra-lib/wickra-benchmark/blob/main/docs/REPRODUCING.md#the-command-envelope)
+describes the four of them. The addon reads no files, so `run_suite` wants every
+price series inline, as `datasets: { "sma-uptrend.csv": [...] }`. JSON that does not
+parse makes `command` throw; a case that cannot run answers `"ok":false`.
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of napi-rs, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-benchmark/blob/main/BENCHMARKS.md).
+One case is a backtest over 128 bars and a blake3 hash, and a hundred of them take
+4.26 ms together in the core
+([BENCHMARKS.md](https://github.com/wickra-lib/wickra-benchmark/blob/main/BENCHMARKS.md)).
+What `JSON.stringify` needs for the candles comes on top and is not measured.
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-benchmark>
-- **Docs** (guides, spec reference, cookbook): <https://benchmark.wickra.org>
-- **Runnable example:** [`examples/node/`](https://github.com/wickra-lib/wickra-benchmark/tree/main/examples/node)
-
-Wickra Benchmark ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **API page:** <https://benchmark.wickra.org/api/node>
+- **Example:** [`examples/node/run.js`](https://github.com/wickra-lib/wickra-benchmark/blob/main/examples/node/run.js)
+- **All fifteen cases:** [`cases/`](https://github.com/wickra-lib/wickra-benchmark/tree/main/cases), explained in [CASES.md](https://github.com/wickra-lib/wickra-benchmark/blob/main/docs/CASES.md)
 
 ## Security
 

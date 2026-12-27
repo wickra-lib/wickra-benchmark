@@ -1,23 +1,25 @@
 # Wickra Benchmark examples — Java
 
-Runnable Java examples for the [Wickra Benchmark Java binding](../../bindings/java). The binding reaches the C ABI
-through the Foreign Function & Memory API (JDK 22+), so build the library once
-and point the JVM at it with `-Dnative.lib.dir`:
+One class, `Run.java`, which recomputes `sma-crossover-01` from
+[`../data/`](../data) through the [Java binding](../../bindings/java):
 
 ```bash
-cargo build -p wickra-benchmark-c --release
+cargo build -p wickra-benchmark-c
+mvn -f bindings/java/pom.xml -q package -DskipTests
 ```
 
 ## Run
 
-As the CI examples job runs it, from the repository root:
-
 ```bash
-javac ... && java --enable-native-access=ALL-UNNAMED ...
+javac -cp bindings/java/target/classes examples/java/Run.java -d examples/java/out
+java --enable-native-access=ALL-UNNAMED -Dnative.lib.dir=target/debug \
+     -cp "bindings/java/target/classes:examples/java/out" Run
 ```
+
+On Windows the class path separator is `;`. CI runs these lines on three systems.
 
 ## The examples
 
 | Example | What it does |
 |---------|--------------|
-| `Run.java` | A runnable Java example: load a curated benchmark case and its dataset, recompute the report with the wickra-benchmark C ABI binding, and assert it reproduces — both `passed` (the report matches the f |
+| `Run.java` | Builds the command as a string, since the JDK has no JSON writer, and looks for both booleans in the answer. |

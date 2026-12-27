@@ -1,22 +1,24 @@
 # Wickra Benchmark examples — R
 
-Runnable R examples for the [Wickra Benchmark R binding](../../bindings/r). The package compiles a thin
-`.Call` glue layer against the C ABI library, so build the library and install
-the package first (the CI examples job does exactly this):
+`run.R` reads one case and one CSV from [`../data/`](../data) and recomputes the
+backtest with `wkbench_command`. Any installed `wickrabenchmark` will do. To use the
+[binding](../../bindings/r) and the runner of this checkout:
 
 ```bash
 cargo build -p wickra-benchmark-c --release
+export WKBENCH_INC="$PWD/bindings/c/include" WKBENCH_LIB="$PWD/target/release"
+export LD_LIBRARY_PATH="$WKBENCH_LIB:$LD_LIBRARY_PATH"     # on Windows: PATH
 R CMD INSTALL bindings/r
 ```
 
 ## Run
 
 ```bash
-Rscript examples/r/<example>.R
+Rscript examples/r/run.R
 ```
 
 ## The examples
 
 | Example | What it does |
 |---------|--------------|
-| `run.R` | A runnable R example: load a curated benchmark case and its dataset, recompute the report with the wickra-benchmark C ABI binding, and assert it reproduces — both `passed` (the report matches the froz |
+| `run.R` | Stops with an error unless the case reproduces, which is what you want from `R CMD check` as well. |

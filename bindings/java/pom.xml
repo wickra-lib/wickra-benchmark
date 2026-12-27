@@ -6,12 +6,12 @@
 
   <groupId>org.wickra</groupId>
   <artifactId>wickra-benchmark</artifactId>
-  <version>0.2.3</version>
+  <version>0.2.4</version>
   <packaging>jar</packaging>
 
   <name>wickra-benchmark</name>
   <description>A reproducible, golden-verified benchmark suite for quant backtests, for the JVM over the Wickra C ABI (FFM/Panama): recompute a curated case or suite with the deterministic Wickra engine and confirm its report and hash.</description>
-  <url>https://github.com/wickra-lib/wickra-benchmark</url>
+  <url>https://benchmark.wickra.org</url>
 
   <licenses>
     <license>

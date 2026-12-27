@@ -1,22 +1,22 @@
 # Wickra Benchmark examples — C#
 
-Runnable C# examples for the [Wickra Benchmark C# binding](../../bindings/csharp). The binding consumes the C ABI
-library through P/Invoke, so build it once before running anything:
+`Run/Program.cs` reads `sma-crossover-01.json` and its CSV from
+[`../data/`](../data), sends one `run_case` through the
+[C# binding](../../bindings/csharp) and checks both booleans. The runner it loads is
+the one you build here:
 
 ```bash
-cargo build -p wickra-benchmark-c --release
+cargo build -p wickra-benchmark-c
 ```
 
 ## Run
 
-As the CI examples job runs it, from the repository root:
-
 ```bash
-dotnet run --project examples/csharp/<Example>
+dotnet run --project examples/csharp/Run/Run.csproj -c Release
 ```
 
 ## The examples
 
 | Example | What it does |
 |---------|--------------|
-| `Run/Program.cs` | A runnable C# example: load a curated benchmark case and its dataset, recompute the report with the wickra-benchmark C ABI binding, and assert it reproduces — both `passed` (the report matches the fro |
+| `Run/Program.cs` | Ends with `REPRODUCED (passed + hash_match)`. CI runs it on every change. |

@@ -1,7 +1,7 @@
 Package: wickrabenchmark
 Type: Package
 Title: Reproducible Quant-Research Benchmark
-Version: 0.2.3
+Version: 0.2.4
 Authors@R: person("kingchenc", role = c("aut", "cre"), email = "support@wickra.org")
 Description: R bindings for wickra-benchmark over its C ABI hub: create a
     benchmark runner, recompute a curated case or suite with the deterministic
@@ -9,7 +9,7 @@ Description: R bindings for wickra-benchmark over its C ABI hub: create a
     and every other binding.
 License: MIT + file LICENSE | Apache License 2.0
 Depends: R (>= 4.1)
-URL: https://github.com/wickra-lib/wickra-benchmark,
+URL: https://benchmark.wickra.org, https://github.com/wickra-lib/wickra-benchmark,
     https://wickra-lib.r-universe.dev
 BugReports: https://github.com/wickra-lib/wickra-benchmark/issues
 Encoding: UTF-8

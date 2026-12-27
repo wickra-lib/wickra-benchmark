@@ -16,19 +16,33 @@ security fixes.
 
 | Version | Supported |
 |---------|-----------|
-| 0.2.3 (latest) | :white_check_mark: |
-| < 0.2.3        | :x:                |
+| 0.2.4 (latest) | :white_check_mark: |
+| < 0.2.4        | :x:                |
 
 ## Reporting a vulnerability
 
 Please report suspected vulnerabilities privately via GitHub's
 [security advisories](https://github.com/wickra-lib/wickra-benchmark/security/advisories/new)
-form rather than a public issue. We aim to acknowledge within 72 hours.
+form rather than a public issue. We acknowledge it within 5
+working days.
 
 Because the entire product value is **determinism**, a report that a given
 `(spec, data)` yields a **different `report_hash` across two languages or two
 runs** is treated as a security-class defect: it breaks the verifiability
 guarantee. Please include the spec, the data, and both hashes.
+
+## Checking the files of a release
+
+A suite report is only worth as much as the tool that wrote it. For the crates, the
+wheels and sdist, the NuGet package, the jar and the C ABI archives GitHub can tell
+you which workflow run built them:
+
+```bash
+gh attestation verify <file> --repo wickra-lib/wickra-benchmark
+```
+
+The npm packages, the signed tags and the dependency rules of the family are covered
+in [Releases and supply chain](https://docs.wickra.org/Releases-and-Supply-Chain).
 
 ## Scope
 
