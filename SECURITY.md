@@ -23,7 +23,8 @@ security fixes.
 
 Please report suspected vulnerabilities privately via GitHub's
 [security advisories](https://github.com/wickra-lib/wickra-benchmark/security/advisories/new)
-form rather than a public issue. We aim to acknowledge within 72 hours.
+form rather than a public issue. We acknowledge it within 5
+working days.
 
 Because the entire product value is **determinism**, a report that a given
 `(spec, data)` yields a **different `report_hash` across two languages or two
