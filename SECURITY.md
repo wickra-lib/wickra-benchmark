@@ -30,6 +30,19 @@ Because the entire product value is **determinism**, a report that a given
 runs** is treated as a security-class defect: it breaks the verifiability
 guarantee. Please include the spec, the data, and both hashes.
 
+## Checking the files of a release
+
+A suite report is only worth as much as the tool that wrote it. For the crates, the
+wheels and sdist, the NuGet package, the jar and the C ABI archives GitHub can tell
+you which workflow run built them:
+
+```bash
+gh attestation verify <file> --repo wickra-lib/wickra-benchmark
+```
+
+The npm packages, the signed tags and the dependency rules of the family are covered
+in [Releases and supply chain](https://docs.wickra.org/Releases-and-Supply-Chain).
+
 ## Scope
 
 In scope: memory-safety or panic issues reachable by parsing untrusted input at
