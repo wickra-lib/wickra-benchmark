@@ -1,9 +1,9 @@
 # Wickra Benchmark — C / C++ examples
 
-The Wickra Benchmark C ABI is a single shared/static library plus a generated header
-([`bindings/c/include/wickra_benchmark.h`](../../bindings/c/include/wickra_benchmark.h)). Any C-capable
-language links against the same artifact; these examples show the plain-C path
-and, through [`wickra_benchmark.hpp`](../../bindings/c/include/wickra_benchmark.hpp), the C++ one.
+Recompute `sma-crossover-01` without a JSON library: `run.c` pastes the case file
+into the command, builds the candle array from the CSV with `sscanf`, and searches
+the answer for its two `true`s. `run.cpp` does it with
+[`wickra_benchmark.hpp`](../../bindings/c/include/wickra_benchmark.hpp).
 
 ## Build the library
 
@@ -13,15 +13,8 @@ From the workspace root:
 cargo build -p wickra-benchmark-c --release
 ```
 
-This produces, in `target/release/`:
-
-| Platform | Shared library | Link target |
-|----------|----------------|-------------|
-| Linux    | `libwickra_benchmark.so`     | `-lwickra_benchmark` |
-| macOS    | `libwickra_benchmark.dylib`  | `-lwickra_benchmark` |
-| Windows (MSVC) | `wickra_benchmark.dll` | `wickra_benchmark.dll.lib` (import lib) |
-
-A static library (`libwickra_benchmark.a` / `wickra_benchmark.lib`) is emitted alongside.
+CMake hands the path of `examples/data/` to the programs as `DATA_DIR`; with a
+compiler of your own, add `-DDATA_DIR='"examples/data"'`.
 
 ## Build and run the examples
 
@@ -53,7 +46,7 @@ gcc examples/c/run.c -DDATA_DIR=\"examples/data\" -I bindings/c/include target/r
 
 ## Usage shape
 
-Every call follows the same handle discipline: construct from a spec JSON, drive
-with command JSON, read the response, free the handle exactly once. `wickra_benchmark.h` is
-the whole contract; the C++ header, where one ships, wraps the handle in a
-move-only RAII type. See [`bindings/c/README.md`](../../bindings/c/README.md).
+The exit code is the verdict: 0 if the case reproduced, 1 if not, so either program
+can stand in a build script as it is. `ctest` adds `golden_test.c`, which compares
+every kind of answer with `golden/expected/`. The functions are explained in
+[`bindings/c/README.md`](../../bindings/c/README.md).

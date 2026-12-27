@@ -13,9 +13,8 @@
 
 **Part of the [Wickra ecosystem](https://github.com/wickra-lib) — for WASM. `npm install wickra-benchmark-wasm` — pure WebAssembly, runs anywhere a modern JS engine does.**
 
-Recompute a curated benchmark case or suite with the deterministic Wickra engine
-and confirm its report and hash, compiled to WebAssembly for the browser (and
-any WASM host). Built with [wasm-bindgen].
+A published backtest that the reader's own browser recomputes: put a case and its
+candles on a page, call `run_case`, and show whether report and hash agree.
 
 The suite runs sequentially under WASM (no thread pool in a browser sandbox),
 which is byte-identical to the native parallel run — the exact cross-language
@@ -24,7 +23,7 @@ golden check.
 ## Install
 
 ```bash
-npm install wickra-benchmark-wasm
+npm install wickra-benchmark-wasm   # the bundler build; Vite needs vite-plugin-wasm for it
 ```
 
 ### Building from this repository (contributors)
@@ -39,13 +38,11 @@ generated, not committed.
 
 ## Quick start
 
-Everything goes through a `Benchmark` driven by JSON commands — the same command
-protocol every Wickra binding shares.
+With the npm package; a page without a bundler uses the `web` build and awaits its
+default export first.
 
 ```js
-import init, { Benchmark } from "wickra-benchmark-wasm";
-
-await init(); // load the .wasm module (web target)
+import { Benchmark } from "wickra-benchmark-wasm";
 
 const bench = new Benchmark(); // stateless: case, suite and data arrive per command
 
@@ -67,40 +64,22 @@ console.log(result.passed && result.hash_match ? "passed" : "failed");
 
 ### Commands
 
-| `cmd`         | Payload             | Response                                |
-|---------------|---------------------|-----------------------------------------|
-| `run_case`    | `{case, data}`      | the full `CaseResult`                   |
-| `run_suite`   | `{suite, datasets}` | a `SuiteReport`                         |
-| `list_cases`  | `{suite}`           | `{ids:[...]}` (sorted)                  |
-| `version`     | —                   | `{version:...,engine_version:...}`      |
-
-`data` is an array of candles; `datasets` maps each `dataset_ref` to its candle
-array.
-
-Domain errors (a bad case, an unknown command) come back in-band as
-`{ok:false,error:...}`; a malformed command envelope throws a JS error.
+They are the Node addon's: `run_case`, `run_suite`, `list_cases`, `version`, as
+[REPRODUCING.md](https://github.com/wickra-lib/wickra-benchmark/blob/main/docs/REPRODUCING.md#the-command-envelope)
+describes them. Wrap `command` in a `try` only against text that is no JSON; a
+visitor's broken strategy arrives as `"ok":false` with its reason.
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of wasm-bindgen, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-benchmark/blob/main/BENCHMARKS.md).
+There is none for WebAssembly. The figures in
+[BENCHMARKS.md](https://github.com/wickra-lib/wickra-benchmark/blob/main/BENCHMARKS.md)
+are native, and the ones above ten cases gain from threads a page does not have.
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-benchmark>
-- **Docs** (guides, spec reference, cookbook): <https://benchmark.wickra.org>
 - **WebAssembly API page:** <https://benchmark.wickra.org/api/wasm>
-- **Runnable example:** [`examples/wasm/`](https://github.com/wickra-lib/wickra-benchmark/tree/main/examples/wasm)
-
-Wickra Benchmark ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **Example:** [`examples/wasm/run.cjs`](https://github.com/wickra-lib/wickra-benchmark/blob/main/examples/wasm/run.cjs), for Node
+- **Cases to embed:** [`cases/`](https://github.com/wickra-lib/wickra-benchmark/tree/main/cases) with [`datasets/`](https://github.com/wickra-lib/wickra-benchmark/tree/main/datasets)
 
 ## Security
 

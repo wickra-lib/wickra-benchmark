@@ -30,17 +30,13 @@ curated `(strategy, dataset, expected report)` case, recompute it, and confirm i
 reproduces byte-for-byte — the same result in ten languages, or the build goes
 red.**
 
-> **▶ Live demos:** the backtester compiled to WebAssembly, an equity curve building bar by bar — **[backtest-live.wickra.org](https://backtest-live.wickra.org)**;
-> one StrategySpec side by side in Python, Rust, JS and Go — **[playground.wickra.org](https://playground.wickra.org)**;
-> all 515 indicators of the core over a real Binance feed — **[live.wickra.org](https://live.wickra.org)**. Zero backend, all of them.
-
 **Part of the [Wickra ecosystem](https://github.com/wickra-lib).** Built on the
 same deterministic backtest engine and ten-language binding surface as
 [wickra-backtest](https://github.com/wickra-lib/wickra-backtest),
 [wickra-proof](https://github.com/wickra-lib/wickra-proof),
 [wickra-verify](https://github.com/wickra-lib/wickra-verify) and the rest.
 
-**Site:** [benchmark.wickra.org](https://benchmark.wickra.org) — install per language, API pages, benchmarks · **Core docs:** [docs.wickra.org](https://docs.wickra.org) — the indicator catalogue the products share.
+Start with the case registry on **[benchmark.wickra.org](https://benchmark.wickra.org)**; the indicators its strategies use have their formulas on [docs.wickra.org](https://docs.wickra.org/Indicators-Overview).
 
 `wickra-benchmark` is the "ImageNet for trading-strategy reproducibility": not a
 new backtest engine, but the curated, hash-pinned **suite** you check an engine
@@ -85,11 +81,9 @@ drifting engine turns a build red rather than going unnoticed.
 
 ## Status
 
-**0.2.3 — the current release.** The core, the CLI, all ten language bindings,
-the curated case registry, the golden corpus, the property + fuzz suites, the
-benchmarks and one runnable example per language are built and green across
-Linux, macOS and Windows. Packages are not yet on the registries. Track progress
-in [ROADMAP.md](ROADMAP.md).
+**0.2.3 — the current release.** Fifteen cases are curated and frozen; the runner is
+on crates.io (`cargo install wickra-benchmark-cli`), PyPI, npm and the other
+registries. Which cases come next is in [ROADMAP.md](ROADMAP.md).
 
 ## Documentation
 
@@ -301,43 +295,31 @@ compiler with CMake for the C example.
 
 ## Benchmarks
 
-Criterion benchmarks for `run_suite` at 10/100/1000 cases (parallel vs
-sequential) live in `crates/benchmark-bench`; numbers and methodology are in
-[BENCHMARKS.md](BENCHMARKS.md).
+How long it takes to recompute a suite, each case a 128-bar backtest with its hash
+(Ryzen 9 9950X, 16 cores):
+
+| Cases | `run_suite` | Cases per second |
+|------:|------------:|-----------------:|
+| 10    | 778 µs      | ~12,900 |
+| 100   | 4.26 ms     | ~23,500 |
+| 1000  | 38.0 ms     | ~26,300 |
+
+`cargo bench -p benchmark-bench` repeats it, with `--no-default-features` on a single
+thread; [BENCHMARKS.md](BENCHMARKS.md) discusses the shape of the curve.
 
 ## Ecosystem
 
-Part of the [Wickra](https://github.com/wickra-lib/wickra) family — each one a
-data-driven core with a CLI and the same ten-language binding surface:
+Every case is recomputed by
+[**wickra-backtest**](https://github.com/wickra-lib/wickra-backtest), pinned to an
+exact release; when that pin moves, the cases say whether anything else moved with
+it. Two neighbours look similar and answer other questions:
 
-- [**wickra**](https://github.com/wickra-lib/wickra) — main library (Rust core + Python / Node.js / WASM bindings + a C ABI for C / C++ / C# / Go / Java / R)
-- [**wickra-playground**](https://github.com/wickra-lib/wickra-playground) — a polyglot strategy playground: one StrategySpec live side by side in Python, Rust, JS and Go, entirely in the browser
-- [**wickra-backtest**](https://github.com/wickra-lib/wickra-backtest) — the deterministic engine every case here is recomputed with
-- [**wickra-exchange**](https://github.com/wickra-lib/wickra-exchange) — unified market-data + execution across ten crypto exchanges
-- [**wickra-terminal**](https://github.com/wickra-lib/wickra-terminal) — the trading terminal: a TUI and a browser renderer over the stack
-- [**wickra-screener**](https://github.com/wickra-lib/wickra-screener) — parallel multi-symbol screening over 495 streaming indicators
-- [**wickra-xray**](https://github.com/wickra-lib/wickra-xray) — market-microstructure explorer: footprint, order-book heatmap, liquidation map, funding/OI divergence
-- [**wickra-radar**](https://github.com/wickra-lib/wickra-radar) — perp-universe alert radar: OI delta, funding flip, book imbalance, liquidation clusters, OI/price divergence
-- [**wickra-copilot**](https://github.com/wickra-lib/wickra-copilot) — local market copilot grounded in real order-book, liquidation and funding microstructure
-- [**wickra-shazam**](https://github.com/wickra-lib/wickra-shazam) — match an asset's current microstructure fingerprint against its entire history
-- **wickra-benchmark** — this repository: the curated, hash-pinned suite you check an engine against
-- [**wickra-strategy-ci**](https://github.com/wickra-lib/wickra-strategy-ci) — Jest for trading strategies: golden-pin the report, catch regressions in CI, property-test against fuzzed data
-- [**wickra-verify**](https://github.com/wickra-lib/wickra-verify) — confirm or refute a claimed backtest report against its strategy and data, in ten languages
-- [**wickra-proof**](https://github.com/wickra-lib/wickra-proof) — Proof-of-Backtest: deterministic (spec, data) → report + blake3 hash, recomputable byte-for-byte in ten languages
-- [**wickra-zk**](https://github.com/wickra-lib/wickra-zk) — prove a backtest zero-knowledge — on-chain-verifiable performance without revealing the data or the strategy
-- [**wickra-impact**](https://github.com/wickra-lib/wickra-impact) — the backtester that knows you would have moved the market: agent-based fills on the real historical L2 order book
-- [**wickra-darwin**](https://github.com/wickra-lib/wickra-darwin) — evolutionary strategy search at millions of backtests per second, mutating and crossing JSON specs across the 495-indicator space
-- [**wickra-gym**](https://github.com/wickra-lib/wickra-gym) — a Gymnasium-compatible, microstructure-aware backtest environment with O(1) steps for deterministic RL rollouts
-- [**wickra-feature-store**](https://github.com/wickra-lib/wickra-feature-store) — OHLCV and microstructure streams into ML-ready feature matrices over 495 O(1) streaming indicators
-- [**wickra-genome**](https://github.com/wickra-lib/wickra-genome) — a vector database of the whole market: every asset a 495-dim live vector, for similarity search, clustering and anomaly detection
-- [**wickra-timemachine**](https://github.com/wickra-lib/wickra-timemachine) — scrub the whole market like a video — every symbol, full order book, rewound to any moment via deterministic re-fold
-- [**wickra-synth**](https://github.com/wickra-lib/wickra-synth) — deterministic synthetic market microstructure: OHLCV, order book, trades and funding from a single seed
-- [**wickra-compile**](https://github.com/wickra-lib/wickra-compile) — compile a strategy spec into a standalone deployable: a WASM module, a self-contained binary, or a `no_std` artifact
-- [**wickra-embed**](https://github.com/wickra-lib/wickra-embed) — allocation-free, `no_std` streaming indicators for bare-metal and HFT, byte-for-byte identical to the core
-- [**wickra-pico**](https://github.com/wickra-lib/wickra-pico) — the O(1) indicator core running bare-metal on a $5 Raspberry Pi Pico — the LED blinks on the EMA cross
+- [**wickra-strategy-ci**](https://github.com/wickra-lib/wickra-strategy-ci) — freeze
+  the reports of *your* strategies, with tolerances, property checks and fuzzed data.
+- [**wickra-verify**](https://github.com/wickra-lib/wickra-verify) — judge one report
+  somebody sent you, without a frozen expectation.
 
-The indicator core underneath documents itself at
-[docs.wickra.org](https://docs.wickra.org).
+The rest of Wickra: [github.com/wickra-lib](https://github.com/wickra-lib).
 
 ## Contributing
 

@@ -31,12 +31,6 @@ describes something the repository *owns* — and that a release can change:
 - **[Cookbook.md](Cookbook.md)** — short recipes, including gating a build on a
   suite that must still reproduce.
 
-A site aggregating the same quickstarts is built from
-[wickra-benchmark-site](https://github.com/wickra-lib/wickra-benchmark-site). It
-is not linked from here yet: `benchmark.wickra.org` does not resolve until the
-DNS record and the Cloudflare Pages project point at that repository, and a link
-to a host that answers nothing is worse than no link.
-
 ## What does not belong here
 
 Anything that duplicates a binding README or the rustdoc. A second
@@ -50,8 +44,6 @@ code — here.
 
 ## Editing the docs
 
-The documentation site is a separate git repository at
-`https://github.com/wickra-lib/wickra-benchmark-site`. Open a pull request there to
-propose changes; the site is built with VitePress and deploys to
-`benchmark.wickra.org`. The files in this directory change in the same commit as
-the code they describe.
+A change to the canonical form changes every hash in `cases/`. It goes into one pull
+request with `hash.rs`, `HASHING.md` and the re-blessed cases. The site has its own
+repository, [wickra-benchmark-site](https://github.com/wickra-lib/wickra-benchmark-site).
