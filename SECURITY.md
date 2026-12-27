@@ -16,8 +16,8 @@ security fixes.
 
 | Version | Supported |
 |---------|-----------|
-| 0.2.3 (latest) | :white_check_mark: |
-| < 0.2.3        | :x:                |
+| 0.2.4 (latest) | :white_check_mark: |
+| < 0.2.4        | :x:                |
 
 ## Reporting a vulnerability
 

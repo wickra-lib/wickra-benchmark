@@ -81,7 +81,7 @@ drifting engine turns a build red rather than going unnoticed.
 
 ## Status
 
-**0.2.3 — the current release.** Fifteen cases are curated and frozen; the runner is
+**0.2.4 — the current release.** Fifteen cases are curated and frozen; the runner is
 on crates.io (`cargo install wickra-benchmark-cli`), PyPI, npm and the other
 registries. Which cases come next is in [ROADMAP.md](ROADMAP.md).
 

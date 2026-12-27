@@ -29,14 +29,14 @@ Maven:
 <dependency>
   <groupId>org.wickra</groupId>
   <artifactId>wickra-benchmark</artifactId>
-  <version>0.2.3</version>
+  <version>0.2.4</version>
 </dependency>
 ```
 
 Gradle:
 
 ```kotlin
-implementation("org.wickra:wickra-benchmark:0.2.3")
+implementation("org.wickra:wickra-benchmark:0.2.4")
 ```
 
 ## Quick start
